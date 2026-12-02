@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f1e9">
+<title>Take Two — Audio comparison desk</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<main>
+  <header class="mast"><div class="brand"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> Take Two</div><button id="help" class="subtle">How to use <span class="key">?</span></button></header>
+  <section class="intro"><div><h1>Compare <em>takes.</em></h1><p>Switch between two recordings at the same point in the music.</p></div><div class="session" id="session"><i></i> Demo session</div></section>
+  <section class="sources" aria-label="Audio files">
+    <div class="source a" data-side="0"><div class="side-symbol">A</div><div class="source-copy"><div class="field">Reference</div><strong id="name0"></strong><small id="meta0"></small></div><button id="load0" class="file-button" aria-label="Load reference audio">Load file</button><input type="file" id="file0" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.opus,.m4a,.ogg,.mp3,.aac,.webm" hidden></div>
+    <div class="source b" data-side="1"><div class="side-symbol">B</div><div class="source-copy"><div class="field">Comparison</div><strong id="name1"></strong><small id="meta1"></small></div><button id="load1" class="file-button" aria-label="Load comparison audio">Load file</button><input type="file" id="file1" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.opus,.m4a,.ogg,.mp3,.aac,.webm" hidden></div>
+  </section>
+  <section class="desk" aria-label="Listening desk">
+    <div class="desk-head"><div class="desk-title"><span id="lamp"></span> Listening desk</div><div class="time"><b id="readout">0:00.00</b><span> / </span><span id="duration">0:00.00</span></div></div>
+    <div class="scope" id="scope"><div id="ruler" aria-hidden="true"></div><div class="plot" id="plot" tabindex="0" role="slider" aria-label="Waveform playhead. Left and right arrows seek." aria-valuemin="0" aria-valuenow="0" aria-valuemax="0"><canvas id="waves" aria-hidden="true"></canvas><div id="selection" hidden></div><div id="cursor"></div><span class="lane la" aria-hidden="true">A</span><span class="lane lb" aria-hidden="true">B</span></div></div>
+    <div class="desk-controls"><div class="transport"><button id="play" class="play"><span id="playIcon" aria-hidden="true">▶</span><span id="playText">Play</span></button><button id="rewind" class="plain-dark" aria-label="Return to start" title="Return to start">↤</button></div>
+      <div class="listen" role="group" aria-label="Audible signal"><span class="listen-label">Listen to</span><button id="listen0" aria-pressed="true" aria-label="A Reference">A <span>Reference</span></button><button id="listen1" aria-pressed="false" aria-label="B Comparison">B <span>Comparison</span></button><button id="listen2" aria-pressed="false" aria-label="Difference between B and A" title="Hear B minus A at half gain">Δ <span>Difference</span></button></div>
+    </div>
+  </section>
+  <section class="settings" aria-label="Comparison controls">
+    <div class="setting"><h2>Level match</h2><label class="toggle-label"><input type="checkbox" id="match" checked><span>Match RMS levels</span></label><p id="gainText">Measuring the shared passage…</p></div>
+    <div class="setting"><h2>Phrase loop</h2><div class="loop-tools"><button id="loop" aria-pressed="false">Loop off</button><button id="markIn" title="Set loop start at playhead">Set in</button><button id="markOut" title="Set loop end at playhead">Set out</button></div><p id="loopText">Drag across the waveforms to loop a phrase.</p></div>
+    <div class="setting"><h2>Time alignment</h2><div class="align-tools"><label for="offset">B offset</label><input type="number" id="offset" step="1" value="0" aria-label="B offset in milliseconds"><span>ms</span><button id="align">Auto-align</button></div><p id="alignText">Positive values skip the start of B.</p></div>
+  </section>
+  <div class="foot"><span id="feedback" role="status" aria-live="polite">The demo compares a felt piano with a brighter render.</span><span>Local audio <i>·</i> Offline ready</span></div>
+</main>
+<dialog id="manual" aria-labelledby="manual-title"><div class="modal-head"><h2 id="manual-title">At the desk</h2><button id="closeHelp" aria-label="Close help">Close</button></div>
+<p>Load a reference into A and a second render into B. You can also drop a file on either slot. The demo clears when your first file loads. Files stay in this browser tab.</p>
+<h3>Listen to a phrase</h3><p>Press Play, then switch between A and B. Click the waveform to seek. Drag over a phrase to loop it, or set the two ends at the playhead. The display covers the passage both files share.</p>
+<h3>Match the takes</h3><p>Level match measures average signal power (RMS) across all channels of the shared passage and turns down the louder file. Perceived loudness can still differ when the tone changes.</p>
+<p>Difference subtracts A from B after level matching and plays the result at half gain. Identical, aligned takes cancel. Timing, tuning, or phase differences can leave a strong residual even when two takes sound similar.</p>
+<p>Auto-align looks for matching changes in energy within ±2 seconds. It works best on two renders of the same performance. A positive B offset skips B’s lead-in. Enter a negative value to skip A’s lead-in.</p>
+<h3>Keyboard</h3><label class="toggle-label"><input type="checkbox" id="shortcuts" checked>Enable keyboard shortcuts</label><dl><dt>Space</dt><dd>Play or pause, or activate a focused button</dd><dt>A / B / D</dt><dd>Reference, comparison, or difference</dd><dt>← / →</dt><dd>Seek one quarter second</dd><dt>I / O</dt><dd>Set loop in or out</dd><dt>L</dt><dd>Toggle loop</dd><dt>Home</dt><dd>Return to the loop or track start</dd></dl>
+</dialog>
+<script>/*__ENGINE__*/</script>
+<script>/*__APP__*/</script>
+</body></html>

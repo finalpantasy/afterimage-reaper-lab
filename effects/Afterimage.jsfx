@@ -1,0 +1,169 @@
+desc:Afterimage - phrase change monitor
+tags:analysis comparison utility stereo
+version:1.0
+options:maxmem=8388608
+slider1:0<0,2,1{Ready,Arm new pass,Finish or cancel}>Capture command
+slider2:0<0,3,1{Current,Remembered,Difference,Changed moments}>Listen to
+slider3:-24<-60,0,1>Change threshold (dB relative)
+slider4:12<1,20,0.1>Maximum capture (seconds)
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+// Place after the processing to compare. Arm while stopped, then play.
+// Replay the same project region after an edit. Capture is instance-local RAM.
+@init
+ext_noinit = 1;
+// Remembered audio may sound while the current input is digitally silent.
+ext_nodenorm = 1;
+map_base = 0;
+audio_base = 256;
+bins = 96;
+function clear_map() (
+  memset(map_base, 0, bins);
+  last_bin = -1;
+);
+function reset_detector() (
+  ref_power = 0; now_power = 0; diff_power = 0;
+  hold_left = 0; gate = 0; last_bin = -1;
+);
+function finish_capture() (
+  capturing = armed = 0;
+  has_ref = frames > 0;
+  reset_detector();
+);
+function issue(command) (
+  command == 1 ? (capturing ? finish_capture() : armed = 1;)
+  : command == 2 ? (capturing ? finish_capture() : armed = 0;);
+);
+function db_to_amp(db) ( exp(db * 0.11512925465); );
+function set_rate() (
+  cached_rate = srate;
+  smooth = 1-exp(-1/(0.012*srate));
+  attack = 1-exp(-1/(0.003*srate));
+  release = 1-exp(-1/(0.025*srate));
+  mode_step = min(1,1/(0.006*srate));
+);
+set_rate();
+clear_map();
+
+@slider
+slider1 != 0 ? (pending_command = floor(slider1+0.5); slider1 = 0; sliderchange(slider1););
+threshold_power = db_to_amp(slider3)^2;
+
+@block
+srate != cached_rate ? (
+  capturing = armed = has_ref = frames = 0;
+  set_rate(); clear_map(); reset_detector();
+);
+pending_command ? (issue(pending_command); pending_command = 0;);
+running = play_state == 1 || play_state == 5;
+project_frame = floor(play_position*srate+0.5);
+jumped = previous_running && running && abs(project_frame-expected_frame)>2;
+capturing && (!running || jumped) ? finish_capture();
+jumped || !running ? reset_detector();
+armed && running && !capturing ? (
+  origin_frame = project_frame;
+  frames = has_ref = armed = 0; capturing = 1;
+  capacity = max(1,min(floor(slider4*srate),floor((8388608-audio_base)/2)));
+  clear_map(); reset_detector();
+);
+position_in_ref = project_frame-origin_frame;
+expected_frame = project_frame+samplesblock;
+previous_running = running;
+monitor = floor(slider2+0.5);
+
+@sample
+dry_l = spl0; dry_r = spl1;
+capturing && running ? (
+  addr = audio_base+2*frames;
+  addr[0] = dry_l; addr[1] = dry_r;
+  frames += 1;
+  // A capture always monitors the current input, including its final sample.
+  wet_l = dry_l; wet_r = dry_r;
+  frames >= capacity ? finish_capture();
+) : (
+  inside = running && has_ref && position_in_ref>=0 && position_in_ref<frames;
+  inside ? (
+    addr = audio_base+2*position_in_ref;
+    old_l = addr[0]; old_r = addr[1];
+    delta_l = dry_l-old_l; delta_r = dry_r-old_r;
+    now_power += smooth*(0.5*(dry_l*dry_l+dry_r*dry_r)-now_power);
+    ref_power += smooth*(0.5*(old_l*old_l+old_r*old_r)-ref_power);
+    diff_power += smooth*(0.5*(delta_l*delta_l+delta_r*delta_r)-diff_power);
+    ratio = diff_power/max(0.0000000001,max(now_power,ref_power));
+    diff_power > 0.0000000001 && ratio >= threshold_power ? hold_left = 0.08*srate;
+    target_gate = hold_left>0;
+    hold_left = max(0,hold_left-1);
+    gate += (target_gate?attack:release)*(target_gate-gate);
+    bin = min(bins-1,floor(position_in_ref*bins/frames));
+    bin != last_bin ? (map_base[bin] = 0; last_bin = bin;);
+    // Store the strongest measured relative difference on the latest visit.
+    map_base[bin] = max(map_base[bin],ratio);
+  ) : (old_l=old_r=delta_l=delta_r=0; gate=0; hold_left=0;);
+  // A new instance always passes input until a reference is available.
+  effective = has_ref ? monitor : 0;
+  g_old += max(-mode_step,min(mode_step,(effective==1)-g_old));
+  g_diff += max(-mode_step,min(mode_step,(effective==2)-g_diff));
+  g_gate += max(-mode_step,min(mode_step,(effective==3)-g_gate));
+  g_dry = max(0,1-g_old-g_diff-g_gate);
+  wet_l = g_dry*dry_l + g_old*old_l + 0.5*g_diff*delta_l + g_gate*gate*dry_l;
+  wet_r = g_dry*dry_r + g_old*old_r + 0.5*g_diff*delta_r + g_gate*gate*dry_r;
+);
+spl0 = wet_l; spl1 = wet_r;
+position_in_ref += 1;
+
+@gfx 640 254
+function color(r,g,b) (gfx_set(r,g,b,1););
+function label(x,y,str) (gfx_x=x; gfx_y=y; gfx_drawstr(str););
+function button(x,y,w,h,str,active) local(over) (
+  over = mouse_x>=x && mouse_x<x+w && mouse_y>=y && mouse_y<y+h;
+  active ? color(.61,.86,.72) : over ? color(.23,.32,.27) : color(.16,.22,.19);
+  gfx_rect(x,y,w,h);
+  active ? color(.07,.12,.09) : color(.9,.93,.88);
+  gfx_measurestr(str,tw,th); label(x+(w-tw)/2,y+(h-th)/2,str);
+  over && clicked;
+);
+function mode_button(i,str) local(x) (
+  x = pad+i*(bw+4);
+  button(x,185,bw,31,str,monitor==i) ? (slider2=i; slider_automate(slider2););
+);
+gfx_clear = 0x19221d;
+pad = 14; width = max(160,gfx_w-2*pad); bw=(width-12)/4;
+clicked = (mouse_cap & 1) && !(previous_mouse & 1);
+gfx_setfont(1,"Segoe UI",23); color(.92,.94,.87); label(pad,6,"Afterimage");
+gfx_setfont(2,"Segoe UI",14);
+capturing ? sprintf(#status,"Capturing   %.1f s",frames/srate)
+  : armed ? strcpy(#status,"Armed for playback")
+  : has_ref ? sprintf(#status,"Reference   %.2f s at %.2f s",frames/srate,origin_frame/srate)
+  : strcpy(#status,"No reference yet");
+color(.66,.82,.7); label(pad,36,#status);
+capture_w=110; command_x=gfx_w-pad-capture_w;
+capturing ? strcpy(#action,"Finish capture") : armed ? strcpy(#action,"Cancel arm") : strcpy(#action,"Arm new pass");
+button(command_x,12,capture_w,31,#action,capturing||armed) ? (pending_command = ((capturing||armed) ? 2 : 1););
+color(.60,.67,.61); label(pad,68,"Change across the phrase  /  last visit");
+color(.075,.11,.09); gfx_rect(pad,90,width,63);
+bi=0;
+loop(bins,
+  value=map_base[bi];
+  value>0.000001 ? (
+    bar=min(1,max(0,(60+10*log10(value))/60));
+    value>=threshold_power ? color(.95,.62,.39) : color(.34,.52,.43);
+    gfx_rect(pad+bi*width/bins,151-57*bar,max(1,width/bins-1),max(1,57*bar));
+  );
+  bi+=1;
+);
+color(.40,.53,.44); ty=151-57*(60+slider3)/60; gfx_line(pad,ty,pad+width,ty);
+has_ref&&running&&position_in_ref>=0&&position_in_ref<frames ? (
+  xx=pad+position_in_ref/frames*width; color(.94,.96,.85); gfx_line(xx,90,xx,153);
+);
+color(.64,.71,.65);label(pad,162,"Monitor");
+mode_button(0,"Current"); mode_button(1,"Remembered"); mode_button(2,"Difference"); mode_button(3,"Changed moments");
+color(.73,.78,.72);
+!has_ref ? label(pad,225,"Arm at the phrase start, then play. Stop or loop back to finish.")
+: monitor==0 ? label(pad,225,"Current input. Play the captured phrase again to measure changes.")
+: monitor==1 ? label(pad,225,"The captured pass at its original project position.")
+: monitor==2 ? label(pad,225,"Current minus remembered, with 6 dB of headroom.")
+: label(pad,225,"Current audio opens where the difference crosses the threshold.");
+previous_mouse=mouse_cap;

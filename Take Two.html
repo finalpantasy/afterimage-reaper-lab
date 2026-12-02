@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f1e9">
+<title>Take Two — Audio comparison desk</title>
+<style>:root{--paper:#f5f3ec;--ink:#242822;--muted:#585f56;--line:#c8c9bd;--studio:#192722;--darkline:#3b4a42;--a:#f0a06e;--b:#81cdbc;--mono:"IBM Plex Mono",Consolas,monospace;--body:"Inter","Segoe UI",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body)}
+main{width:min(1140px,calc(100% - 80px));margin:0 auto;padding:0 0 30px}
+button,input{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer}
+button:hover:enabled{filter:brightness(.92);border-color:#788274}
+button:disabled,input:disabled{opacity:.44;cursor:default}
+:focus-visible{outline:3px solid #3278b2;outline-offset:3px}
+.mast,.brand,.subtle,.intro,.session,.sources,.source,.desk-head,.desk-title,.desk-controls,.transport,.listen,.settings,.foot,.modal-head,.align-tools,.loop-tools,.toggle-label{display:flex;align-items:center}
+.mast{justify-content:space-between;border-bottom:1px solid #999f90;height:76px}
+.brand{gap:12px;font-weight:750;font-size:22px;letter-spacing:-1.1px}
+.emblem{display:flex;align-items:center;gap:2px;height:26px;transform:skew(-11deg)}
+.emblem i{display:block;height:12px;width:3px;background:var(--ink)}
+.emblem i:nth-child(2),.emblem i:nth-child(6){height:18px}.emblem i:nth-child(3),.emblem i:nth-child(5){height:23px}.emblem i:nth-child(4){height:29px}
+.subtle{gap:11px;border:0;padding:9px 0;font-weight:500}.key{font:12px var(--mono);display:inline-grid;place-items:center;width:21px;height:21px;border:1px solid #afb3a6;border-radius:4px}
+.intro{justify-content:space-between;align-items:flex-end;padding:30px 0 24px;gap:20px}
+h1{font:normal clamp(52px,6vw,80px)/.99 "Instrument Serif",Georgia,serif;letter-spacing:-.072em;margin:0}.intro em{font-weight:400}
+.intro p{margin:10px 0 0;color:var(--muted);font-size:16px}
+.session,.field,.time,.lane,#ruler,.source small,.foot,.listen-label,.setting p,.align-tools label,.align-tools>span{font-family:var(--mono)}
+.session{gap:8px;font-size:12px;color:#4b584a;white-space:nowrap}.session i,.desk-title>span{width:7px;height:7px;border-radius:50%;background:#568062}
+.sources{gap:14px;margin-bottom:17px}.source{flex:1;min-width:0;position:relative;border:1px solid var(--line);background:#faf9f3;border-radius:7px;gap:14px;padding:15px 16px}.source.dragging{outline:3px dashed #68806a;outline-offset:-4px}
+.side-symbol{font:italic 36px/1 Georgia,serif;width:48px;height:53px;display:grid;place-items:center;border-radius:3px;background:#f1d4bd;color:#6c3c26;flex-shrink:0}.b .side-symbol{color:#24594d;background:#cce5da}.source-copy{min-width:0;flex:1}.field{text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:var(--muted)}.source strong,.source small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source strong{font-size:15px}.source small{font-size:11px;color:var(--muted);margin-top:2px}.file-button{white-space:nowrap}
+.desk{background:var(--studio);border:1px solid #101d17;border-radius:9px;color:#eff0df;box-shadow:0 5px 12px #273b2c12}
+.desk-head,.desk-controls{justify-content:space-between;padding:16px 22px}.desk-title{gap:10px;letter-spacing:-.025em;font-size:17px;font-weight:600}.desk-title>span{background:#7a8779}.desk-title>.on{background:#b4e9a5;box-shadow:0 0 9px #acdd8590}
+.time{font-size:14px;letter-spacing:.01em;color:#b1bcb0;font-variant-numeric:tabular-nums}.time b{color:#f5f3df;font-weight:600}
+.scope{background:#111e19;padding:0 22px}.plot{position:relative;height:clamp(130px,21vh,228px);touch-action:pan-y;cursor:crosshair;isolation:isolate}.plot canvas{display:block;width:100%;height:100%}
+#ruler{height:24px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#b5bfac;user-select:none}
+.lane{position:absolute;pointer-events:none;left:4px;line-height:1;top:6px;font-size:10px;font-weight:bold;background:#122019db;padding:3px 5px;border-radius:2px}.lane.la{color:var(--a)}.lane.lb{color:var(--b);top:calc(50% + 6px)}
+#selection{position:absolute;top:0;bottom:0;pointer-events:none;background:#ddf1bb15;border-left:1px dashed #cad8b0;border-right:1px dashed #cad8b0}
+#cursor{position:absolute;top:0;bottom:0;width:2px;background:#fffce3;pointer-events:none;box-shadow:0 0 4px #0008}
+#cursor:before{content:"";position:absolute;left:-3px;top:0;width:8px;height:7px;background:#fffce3;clip-path:polygon(0 0,100% 0,50% 100%)}
+.desk-controls{gap:12px}.transport,.listen{gap:5px}.desk-controls button{height:38px}.play{background:#e9efdc;color:#1a2a20;border:0;min-width:89px;display:flex;align-items:center;justify-content:center;gap:9px}.play span:first-child{font-size:12px}.plain-dark,.listen button{color:#ccd4c7;border-color:#546358}.plain-dark{font-size:19px;line-height:1;min-width:39px}.listen-label{font-size:11px;color:#b9c8b9;margin-right:7px}.listen button{min-width:91px}.listen button[aria-pressed=true]{color:#212a22;background:var(--a);border-color:var(--a)}.listen #listen1[aria-pressed=true]{background:var(--b);border-color:var(--b)}
+.settings{align-items:stretch;border-top:1px solid #8d9787;border-bottom:1px solid var(--line);margin-top:24px}.setting{flex:1;min-width:0;margin:17px 0;padding:0 22px;border-left:1px solid var(--line)}.setting:first-child{padding-left:0;border:0}.setting:last-child{padding-right:0}
+h2{font:600 17px var(--body);letter-spacing:-.45px;margin:0 0 12px}
+.toggle-label,.loop-tools,.align-tools{height:33px;gap:7px}.toggle-label{font-size:14px;cursor:pointer;width:fit-content}.toggle-label input{accent-color:#365c47;width:18px;height:18px;margin:0 2px 0 0}.setting p{font-size:11px;line-height:1.55;color:var(--muted);margin:8px 0 0}.setting button{white-space:nowrap}.setting button[aria-pressed=true]{background:#335a45;color:white;border-color:#335a45}.align-tools input{font:13px var(--mono);width:64px;padding:5px 3px;background:#fffcf4;border:1px solid var(--line);border-radius:4px}.align-tools label,.align-tools>span{font-size:11px}
+.foot{justify-content:space-between;align-items:baseline;gap:20px;padding-top:17px;font-size:11px;color:var(--muted)}.foot span:last-child{white-space:nowrap}.foot i{padding:0 4px;font-style:normal}
+dialog{color:var(--ink);background:var(--paper);border:1px solid #7f897d;border-radius:9px;max-width:min(510px,94vw);padding:24px;max-height:85vh;box-shadow:0 12px 70px #0e201f40}dialog::backdrop{background:#14221dcc}.modal-head{justify-content:space-between}.modal-head h2{margin:0;font:36px/1 Georgia,serif;letter-spacing:-1.5px}dialog h3{font-size:16px;margin:18px 0 4px}dialog p{font-size:14px;margin:9px 0}dl{display:grid;grid-template-columns:75px 1fr;margin:4px 0;gap:3px;font-size:13px}dt{font-family:var(--mono)}dd{margin:0}
+.listen #listen2[aria-pressed=true]{background:#dcd5b5;border-color:#dcd5b5}
+@media(max-width:900px){main{width:calc(100% - 44px)}.setting{padding:0 11px}.align-tools,.loop-tools{gap:4px}.setting button{padding:6px}.source{gap:9px;padding:12px}}
+@media(max-width:740px){.mast{height:59px}.intro{padding:23px 0 19px}.sources{gap:8px;flex-direction:column;align-items:stretch}.source{padding:10px 13px}.side-symbol{width:38px;height:44px;font-size:29px}.settings{flex-wrap:wrap}.setting{flex:1 1 45%;padding:0 13px}.setting:last-child{flex:1 1 100%;border-left:0;border-top:1px solid var(--line);margin:0;padding:13px 0}.desk-head,.desk-controls{padding:12px}.scope{padding:0 12px}.foot{flex-wrap:wrap;gap:5px}.listen button{min-width:auto}.listen-label{display:none}.align-tools,.loop-tools{gap:7px}}
+@media(max-width:480px){main{width:calc(100% - 24px)}.intro{display:block}.session{margin-top:9px}.intro p{font-size:14px}.time{font-size:11px}.desk-title{font-size:15px}.desk-controls{gap:6px}.listen button span{display:none}.listen button{width:35px}.play{min-width:72px}.settings{display:block;margin-top:16px}.setting,.setting:first-child,.setting:last-child{margin:0;padding:13px 0;border:0;border-bottom:1px solid var(--line)}.settings{border-bottom:0}.setting h2{margin-bottom:7px}.source strong{font-size:14px}.file-button{font-size:12px}.plot{height:130px}.foot span:last-child{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="mast"><div class="brand"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> Take Two</div><button id="help" class="subtle">How to use <span class="key">?</span></button></header>
+  <section class="intro"><div><h1>Compare <em>takes.</em></h1><p>Switch between two recordings at the same point in the music.</p></div><div class="session" id="session"><i></i> Demo session</div></section>
+  <section class="sources" aria-label="Audio files">
+    <div class="source a" data-side="0"><div class="side-symbol">A</div><div class="source-copy"><div class="field">Reference</div><strong id="name0"></strong><small id="meta0"></small></div><button id="load0" class="file-button" aria-label="Load reference audio">Load file</button><input type="file" id="file0" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.opus,.m4a,.ogg,.mp3,.aac,.webm" hidden></div>
+    <div class="source b" data-side="1"><div class="side-symbol">B</div><div class="source-copy"><div class="field">Comparison</div><strong id="name1"></strong><small id="meta1"></small></div><button id="load1" class="file-button" aria-label="Load comparison audio">Load file</button><input type="file" id="file1" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.opus,.m4a,.ogg,.mp3,.aac,.webm" hidden></div>
+  </section>
+  <section class="desk" aria-label="Listening desk">
+    <div class="desk-head"><div class="desk-title"><span id="lamp"></span> Listening desk</div><div class="time"><b id="readout">0:00.00</b><span> / </span><span id="duration">0:00.00</span></div></div>
+    <div class="scope" id="scope"><div id="ruler" aria-hidden="true"></div><div class="plot" id="plot" tabindex="0" role="slider" aria-label="Waveform playhead. Left and right arrows seek." aria-valuemin="0" aria-valuenow="0" aria-valuemax="0"><canvas id="waves" aria-hidden="true"></canvas><div id="selection" hidden></div><div id="cursor"></div><span class="lane la" aria-hidden="true">A</span><span class="lane lb" aria-hidden="true">B</span></div></div>
+    <div class="desk-controls"><div class="transport"><button id="play" class="play"><span id="playIcon" aria-hidden="true">▶</span><span id="playText">Play</span></button><button id="rewind" class="plain-dark" aria-label="Return to start" title="Return to start">↤</button></div>
+      <div class="listen" role="group" aria-label="Audible signal"><span class="listen-label">Listen to</span><button id="listen0" aria-pressed="true" aria-label="A Reference">A <span>Reference</span></button><button id="listen1" aria-pressed="false" aria-label="B Comparison">B <span>Comparison</span></button><button id="listen2" aria-pressed="false" aria-label="Difference between B and A" title="Hear B minus A at half gain">Δ <span>Difference</span></button></div>
+    </div>
+  </section>
+  <section class="settings" aria-label="Comparison controls">
+    <div class="setting"><h2>Level match</h2><label class="toggle-label"><input type="checkbox" id="match" checked><span>Match RMS levels</span></label><p id="gainText">Measuring the shared passage…</p></div>
+    <div class="setting"><h2>Phrase loop</h2><div class="loop-tools"><button id="loop" aria-pressed="false">Loop off</button><button id="markIn" title="Set loop start at playhead">Set in</button><button id="markOut" title="Set loop end at playhead">Set out</button></div><p id="loopText">Drag across the waveforms to loop a phrase.</p></div>
+    <div class="setting"><h2>Time alignment</h2><div class="align-tools"><label for="offset">B offset</label><input type="number" id="offset" step="1" value="0" aria-label="B offset in milliseconds"><span>ms</span><button id="align">Auto-align</button></div><p id="alignText">Positive values skip the start of B.</p></div>
+  </section>
+  <div class="foot"><span id="feedback" role="status" aria-live="polite">The demo compares a felt piano with a brighter render.</span><span>Local audio <i>·</i> Offline ready</span></div>
+</main>
+<dialog id="manual" aria-labelledby="manual-title"><div class="modal-head"><h2 id="manual-title">At the desk</h2><button id="closeHelp" aria-label="Close help">Close</button></div>
+<p>Load a reference into A and a second render into B. You can also drop a file on either slot. The demo clears when your first file loads. Files stay in this browser tab.</p>
+<h3>Listen to a phrase</h3><p>Press Play, then switch between A and B. Click the waveform to seek. Drag over a phrase to loop it, or set the two ends at the playhead. The display covers the passage both files share.</p>
+<h3>Match the takes</h3><p>Level match measures average signal power (RMS) across all channels of the shared passage and turns down the louder file. Perceived loudness can still differ when the tone changes.</p>
+<p>Difference subtracts A from B after level matching and plays the result at half gain. Identical, aligned takes cancel. Timing, tuning, or phase differences can leave a strong residual even when two takes sound similar.</p>
+<p>Auto-align looks for matching changes in energy within ±2 seconds. It works best on two renders of the same performance. A positive B offset skips B’s lead-in. Enter a negative value to skip A’s lead-in.</p>
+<h3>Keyboard</h3><label class="toggle-label"><input type="checkbox" id="shortcuts" checked>Enable keyboard shortcuts</label><dl><dt>Space</dt><dd>Play or pause, or activate a focused button</dd><dt>A / B / D</dt><dd>Reference, comparison, or difference</dd><dt>← / →</dt><dd>Seek one quarter second</dd><dt>I / O</dt><dd>Set loop in or out</dd><dt>L</dt><dd>Toggle loop</dd><dt>Home</dt><dd>Return to the loop or track start</dd></dl>
+</dialog>
+<script>"use strict";
+const AudioDesk = (() => {
+  const block = 256;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function analyze(buffer, name, demo=false) {
+    const {length, numberOfChannels, sampleRate} = buffer;
+    const count = Math.ceil(length / block);
+    const energy = new Float64Array(count+1), peaks = new Float32Array(count);
+    for (let c=0;c<numberOfChannels;c++) {
+      const data = buffer.getChannelData(c);
+      for (let b=0; b<count; b++) {
+        let sum=0, peak=peaks[b];
+        const end=Math.min(length,(b+1)*block);
+        for(let i=b*block;i<end;i++) {const x=data[i]; sum+=x*x; peak=Math.max(peak,Math.abs(x));}
+        energy[b+1]+=sum;
+        peaks[b]=peak;
+      }
+    }
+    for(let i=1;i<energy.length;i++) energy[i]+=energy[i-1];
+    return {buffer, name, demo, energy, peaks, rate:sampleRate, seconds:buffer.duration};
+  }
+  function energyUntil(track, at) {
+    const n=clamp(Math.round(at*track.rate),0,track.buffer.length), b=Math.floor(n/block);
+    let sum=track.energy[b];
+    for(let c=0;c<track.buffer.numberOfChannels;c++){
+      const data=track.buffer.getChannelData(c);
+      for(let i=b*block;i<n;i++)sum+=data[i]*data[i];
+    }
+    return [sum,n];
+  }
+  function rms(track,start,end){
+    const [s,i]=energyUntil(track,start), [e,j]=energyUntil(track,end);
+    return Math.sqrt(Math.max(0,e-s)/Math.max(1,(j-i)*track.buffer.numberOfChannels));
+  }
+  function shared(tracks,ms) {
+    const both=tracks.every(Boolean);
+    const skips=both?[Math.max(0,-ms/1000),Math.max(0,ms/1000)]:[0,0];
+    const durations=tracks.flatMap((t,k)=>t?[t.seconds-skips[k]]:[]);
+    return {skips,length:durations.length?Math.max(0,Math.min(...durations)):0};
+  }
+  function match(tracks,region){
+    if(!tracks.every(Boolean)||region.length<=0)return null;
+    const levels=tracks.map((t,k)=>rms(t,region.skips[k],region.skips[k]+region.length));
+    if(Math.min(...levels)<0.00001)return null;
+    const target=Math.min(...levels);
+    return levels.map(level=>target/level);
+  }
+  function peakAt(track, start, end){
+    let hi=0;
+    const a=clamp(Math.floor(start*track.rate/block),0,track.peaks.length-1);
+    const b=clamp(Math.ceil(end*track.rate/block),a+1,track.peaks.length);
+    for(let i=a;i<b;i++)hi=Math.max(hi,track.peaks[i]);
+    return hi;
+  }
+  // Positive spectral-energy changes retain most musical attacks even after a gain change.
+  function envelope(track, step, maxSeconds){
+    const count=Math.floor(Math.min(maxSeconds,track.seconds)/step);
+    const out=new Float32Array(count);
+    let previous=0;
+    for(let i=0;i<count;i++){
+      const level=Math.sqrt(Math.max(0,rms(track,i*step,(i+1)*step)));
+      out[i]=i?Math.max(0,level-previous):0;
+      previous=level;
+    }
+    return out;
+  }
+  function similarity(a,b,lag) {
+    const start=Math.max(0,-lag), end=Math.min(a.length,b.length-lag);
+    if(end-start<Math.max(100,Math.min(a.length,b.length)*.50))return -1;
+    let aa=0,bb=0,ab=0,sa=0,sb=0;
+    for(let i=start;i<end;i++){
+      const x=a[i],y=b[i+lag];aa+=x*x;bb+=y*y;ab+=x*y;sa+=x;sb+=y;
+    }
+    const n=end-start;
+    return (ab-sa*sb/n)/Math.sqrt(Math.max(1e-20,(aa-sa*sa/n)*(bb-sb*sb/n)));
+  }
+  function autoAlign(a,b){
+    const rough=.005, span=35, ea=envelope(a,rough,span), eb=envelope(b,rough,span);
+    const scores=[];
+    for(let k=-400;k<=400;k++)scores.push({k,v:similarity(ea,eb,k)});
+    scores.sort((x,y)=>y.v-x.v);
+    const top=scores[0], other=scores.find(x=>Math.abs(x.k-top.k)>4);
+    if(top.v<.38||top.v-(other?.v||0)<.035)return null;
+    const fa=envelope(a,.001,15),fb=envelope(b,.001,15);
+    let ms=top.k*5, best=-1;
+    for(let k=Math.max(-2000,top.k*5-5);k<=Math.min(2000,top.k*5+5);k++){
+      const v=similarity(fa,fb,k);
+      if(v>best){ms=k;best=v;}
+    }
+    return best>.24?ms:top.k*5;
+  }
+  function demoTakes(){
+    const rate=24000, beat=.48, length=Math.ceil(rate*(32*beat+1.5));
+    const roots=[50,46,53,48,50,43,46,45];
+    const chords=[[0,3,7,12],[0,4,7,14],[0,4,7,12],[0,4,7,14],[0,3,7,15],[0,3,7,12],[0,4,7,14],[0,4,7,12]];
+    return [0,1].map(take=>{
+      const buffer=new AudioBuffer({length,numberOfChannels:2,sampleRate:rate});
+      const left=buffer.getChannelData(0),right=buffer.getChannelData(1);
+      let index=0;
+      function note(midi,start,strength,decay,pan){
+        const freq=440*2**((midi-69)/12), first=Math.round(start*rate), total=Math.min(length-first,Math.ceil(decay*5*rate));
+        const angle=2*Math.PI*freq/rate;
+        for(let i=0;i<total;i++){
+          const t=i/rate, phase=angle*i;
+          const damp=Math.exp(-t/decay)*(1-Math.exp(-t/.006));
+          const color=Math.exp(-t/(decay*.45));
+          const x=strength*damp*(Math.sin(phase)+.29*Math.sin(2.001*phase)*color+(take?.25:.08)*Math.sin(3.002*phase)*color+(take?.14:.035)*Math.sin(4.004*phase)*color);
+          left[first+i]+=x*(1-pan);right[first+i]+=x*pan;
+        }
+      }
+      for(let bar=0;bar<8;bar++){
+        const root=roots[bar],ch=chords[bar],base=bar*4*beat;
+        note(root-12,base,.21,1.05,.46);
+        for(const [j,tone] of [0,2,1,3,2,1].entries()){
+          const when=base+[0,.75,1.5,2,2.75,3.5][j]*beat+.012;
+          note(root+12+ch[tone],when,(.18+.024*Math.sin(++index*1.7))*(take?1.25:1),.47+.08*(j%3),.36+.07*tone);
+        }
+      }
+      return analyze(buffer,take?"Brighter hammers":"Felt piano",true);
+    });
+  }
+  return {clamp,analyze,shared,match,peakAt,autoAlign,demoTakes,rms};
+})();
+</script>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const {clamp, analyze, shared, match, peakAt, autoAlign, demoTakes}=AudioDesk;
+let tracks=[null,null], region={skips:[0,0],length:0}, gains=[1,1], offset=0;
+let ctx, nodes=[], playing=false, selected=0, head=0, anchor=0, startAt=0, generation=0;
+let loopIn=0, loopOut=0, looping=false, gesture=null, frame=0, pendingPlay=0;
+const loadVersion=[0,0];
+try{$("shortcuts").checked=localStorage.getItem("take-two-shortcuts")!=="off";}catch{}
+$("shortcuts").onchange=()=>{try{localStorage.setItem("take-two-shortcuts",$("shortcuts").checked?"on":"off");}catch{}};
+function stamp(seconds,precise=true){
+  const ticks=Math.max(0,Math.round(seconds*(precise?100:1)));
+  const s=precise?Math.floor(ticks/100):ticks;
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+(precise?"."+String(ticks%100).padStart(2,"0"):"");
+}
+const say=message=>{$("feedback").textContent=message;};
+function monitorGain(k){return selected===2?(k===0?-.5:.5)*gains[k]:k===selected?gains[k]:0;}
+function audioContext(){if(!ctx)ctx=new AudioContext();return ctx;}
+function position(){
+  if(!playing)return head;
+  const raw=anchor+Math.max(0,ctx.currentTime-startAt);
+  if(looping&&loopOut>loopIn&&raw>=loopOut)return loopIn+(raw-loopIn)%(loopOut-loopIn);
+  return clamp(raw,0,region.length);
+}
+function displayPosition(){
+  const now=position(), p=region.length?now/region.length:0;
+  $("cursor").style.left="calc("+p*100+"% - "+p*2+"px)";
+  $("readout").textContent=stamp(now);$("plot").setAttribute("aria-valuenow",now.toFixed(2));
+  $("plot").setAttribute("aria-valuetext",stamp(now));
+}
+function animate(){displayPosition();if(playing)frame=requestAnimationFrame(animate);}
+function endSources(fade=true){
+  generation++;cancelAnimationFrame(frame);
+  for(const n of nodes){
+    if(!n)continue;
+    const {source,volume,edge}=n;
+    const cleanup=()=>{source.onended=null;source.disconnect();volume.disconnect();edge.disconnect();};
+    if(fade&&ctx.state==="running"){
+      const now=ctx.currentTime;
+      if(edge.gain.cancelAndHoldAtTime)edge.gain.cancelAndHoldAtTime(now);
+      else{const v=edge.gain.value;edge.gain.cancelScheduledValues(now);edge.gain.setValueAtTime(v,now);}
+      edge.gain.linearRampToValueAtTime(0,now+.007);
+      source.onended=cleanup;
+      try{source.stop(now+.008);}catch{cleanup();}
+    }else{source.onended=null;try{source.stop();}catch{}cleanup();}
+  }
+  nodes=[];playing=false;
+}
+function playbackUI(){
+  $("playText").textContent=playing?"Pause":"Play";$("playIcon").textContent=playing?"Ⅱ":"▶";
+  $("play").setAttribute("aria-label",playing?"Pause audio":"Play audio");$("lamp").classList.toggle("on",playing);
+  displayPosition();
+}
+function pause(){
+  pendingPlay++;head=position();endSources();playbackUI();
+}
+function startSources(at){
+  endSources();
+  if(!region.length)return;
+  if(looping&&(at<loopIn||at>=loopOut))at=loopIn;
+  if(at>=region.length)at=looping?loopIn:0;
+  anchor=at;head=at;startAt=ctx.currentTime+.012;
+  const serial=generation;
+  nodes=tracks.map((track,k)=>{
+    if(!track)return null;
+    const source=ctx.createBufferSource(), volume=ctx.createGain(), edge=ctx.createGain();
+    source.buffer=track.buffer;volume.gain.value=monitorGain(k);
+    source.connect(volume).connect(edge).connect(ctx.destination);
+    const playLength=region.length-at,fade=Math.min(.006,playLength/3);
+    edge.gain.setValueAtTime(0,startAt);edge.gain.linearRampToValueAtTime(1,startAt+fade);
+    if(looping){source.loop=true;source.loopStart=region.skips[k]+loopIn;source.loopEnd=region.skips[k]+loopOut;}
+    source.start(startAt,region.skips[k]+at);
+    if(!looping){
+      edge.gain.setValueAtTime(1,startAt+playLength-fade);edge.gain.linearRampToValueAtTime(0,startAt+playLength);
+      source.stop(startAt+playLength);
+    }
+    return {source,volume,edge};
+  });
+  playing=true;
+  const first=nodes.find(Boolean);
+  first.source.onended=()=>{if(serial===generation&&playing){endSources(false);head=region.length;playbackUI();}};
+  playbackUI();animate();
+}
+async function togglePlay(){
+  if(playing){pause();return;}
+  const serial=++pendingPlay;
+  try{await audioContext().resume();if(serial===pendingPlay&&region.length)startSources(head);}
+  catch{say("Playback could not start. Try pressing Play again.");}
+}
+function go(to){
+  head=clamp(to,0,region.length);
+  if(looping&&(head<loopIn||head>=loopOut)){looping=false;loopUI();}
+  if(playing){
+    if(head>=region.length){endSources();playbackUI();}
+    else startSources(head);
+  }else displayPosition();
+}
+function applyGains(){
+  if(!playing)return;
+  const now=ctx.currentTime;
+  nodes.forEach((node,k)=>{
+    if(!node)return;
+    const p=node.volume.gain;
+    if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);
+    else{const value=p.value;p.cancelScheduledValues(now);p.setValueAtTime(value,now);}
+    p.linearRampToValueAtTime(monitorGain(k),now+.015);
+  });
+}
+function select(k){
+  if(k===2?!tracks.every(Boolean):!tracks[k])return;selected=k;
+  [0,1,2].forEach(i=>$("listen"+i).setAttribute("aria-pressed",String(i===k)));applyGains();
+}
+function gainUI(){
+  const both=tracks.every(Boolean), measured=both?match(tracks,region):null;
+  gains=($("match").checked&&measured)?measured:[1,1];$("match").disabled=!both;
+  if(!both)$("gainText").textContent="Load both takes to match levels.";
+  else if(!$("match").checked)$("gainText").textContent="Both takes play at their original level.";
+  else if(!measured)$("gainText").textContent="Too little signal to match. Both gains stay at unity.";
+  else{
+    const k=measured[0]<measured[1]?0:1,db=20*Math.log10(measured[k]);
+    $("gainText").textContent=db>-.05?"Levels already match within 0.1 dB.":(k?"B":"A")+" trimmed "+(-db).toFixed(1)+" dB over the shared passage.";
+  }
+  applyGains();
+}
+function loopUI(){
+  $("loop").setAttribute("aria-pressed",String(looping));$("loop").textContent=looping?"Loop on":"Loop off";
+  $("loopText").textContent=looping||loopIn>0||loopOut<region.length?stamp(loopIn)+" – "+stamp(loopOut):"Drag across the waveforms to loop a phrase.";
+  const s=$("selection");s.hidden=!looping||region.length<=0;
+  if(!s.hidden){s.style.left=(100*loopIn/region.length)+"%";s.style.width=(100*(loopOut-loopIn)/region.length)+"%";}
+}
+function restartLoop(wasAt){if(playing)startSources(wasAt);else displayPosition();loopUI();}
+function toggleLoop(){
+  if(region.length<=0)return;
+  const p=position();looping=!looping;
+  if(looping&&(p<loopIn||p>=loopOut))head=loopIn;
+  restartLoop(looping?headForLoop(p):p);
+}
+function headForLoop(p){return p<loopIn||p>=loopOut?loopIn:p;}
+function mark(isIn){
+  if(!region.length)return;
+  const p=position(), min=Math.min(.025,region.length);
+  if((isIn&&p>loopOut-min)||(!isIn&&p<loopIn+min)){
+    say(isIn?"Set the start before the loop end.":"Set the end after the loop start.");return;
+  }
+  if(isIn)loopIn=p;else loopOut=p;
+  looping=true;head=headForLoop(p);restartLoop(head);
+}
+function setRegion(reset=true){
+  region=shared(tracks,offset);
+  head=clamp(head,0,region.length);
+  if(reset){looping=false;loopIn=0;loopOut=region.length;}
+  $("duration").textContent=stamp(region.length);
+  $("plot").setAttribute("aria-valuemax",region.length.toFixed(2));
+  for(const id of ["play","rewind","loop","markIn","markOut"])$(id).disabled=region.length<=0;
+  $("offset").disabled=$("align").disabled=!tracks.every(Boolean);
+  $("offset").value=offset;
+  [0,1].forEach(k=>{
+    const t=tracks[k];$("name"+k).textContent=t?.name||"Drop audio here";$("name"+k).title=t?.name||"";
+    $("meta"+k).textContent=t?stamp(t.seconds)+"  ·  "+(t.buffer.numberOfChannels===1?"Mono":t.buffer.numberOfChannels===2?"Stereo":t.buffer.numberOfChannels+" channels"):"Choose a local audio file";
+    $("listen"+k).disabled=!t;
+  });
+  $("session").lastChild.textContent=tracks.some(t=>t?.demo)?" Demo session":" Your session";
+  $("listen2").disabled=!tracks.every(Boolean);
+  select(selected===2&&tracks.every(Boolean)||tracks[selected]?selected:tracks[0]?0:1);
+  gainUI();loopUI();paint();playbackUI();
+}
+function setOffset(ms){
+  if(!Number.isFinite(ms)||!tracks.every(Boolean)){ $("offset").value=offset;return false; }
+  ms=Math.round(ms);
+  if(shared(tracks,ms).length<=0){$("offset").value=offset;say("That offset leaves no shared audio. The previous value is still in use.");return false;}
+  const was=playing, at=position();pause();offset=ms;head=at;setRegion();
+  if(was)startSources(head>=region.length?0:head);
+  $("alignText").textContent=ms>0?"Skipping "+ms+" ms at the start of B.":ms<0?"Skipping "+(-ms)+" ms at the start of A.":"The starts of A and B coincide.";
+  return true;
+}
+function paint(){
+  const canvas=$("waves"),plot=$("plot"),w=plot.clientWidth,h=plot.clientHeight;
+  if(!w||!h)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+  const divisions=w<500?4:8;
+  $("ruler").replaceChildren(...Array.from({length:divisions+1},(_,i)=>{const el=document.createElement("span");el.textContent=region.length<4?stamp(region.length*i/divisions):stamp(region.length*i/divisions,false);return el;}));
+  c.strokeStyle="#2e3c32";c.lineWidth=1;c.beginPath();
+  for(let i=0;i<=divisions;i++){const x=Math.min(w-.5,Math.round(w*i/divisions)+.5);c.moveTo(x,0);c.lineTo(x,h);}
+  for(let i=0;i<=4;i++){const y=Math.round(h*i/4)+.5;c.moveTo(0,y);c.lineTo(w,y);}c.stroke();
+  let top=.001;
+  const rows=tracks.map((t,k)=>{
+    if(!t||!region.length)return null;
+    const peaks=[];
+    for(let x=0;x<w;x+=3){
+      const p=peakAt(t,region.skips[k]+x/w*region.length,region.skips[k]+Math.min(x+3,w)/w*region.length);
+      peaks.push(p);top=Math.max(top,p);
+    }
+    return peaks;
+  });
+  rows.forEach((row,k)=>{
+    if(!row)return;
+    c.fillStyle=k?"#82c9b6":"#e99e70";const center=(k+.5)*h/2;
+    row.forEach((p,i)=>{const height=Math.max(0.5,p/top*(h/2-10));c.fillRect(i*3,center-height/2,2,height);});
+  });
+  displayPosition();
+}
+async function load(k,file){
+  if(!file)return;
+  const ver=++loadVersion[k];$("load"+k).textContent="Reading…";
+  try{
+    const bytes=await file.arrayBuffer(), audio=await audioContext().decodeAudioData(bytes);
+    if(ver!==loadVersion[k])return;
+    const track=analyze(audio,file.name);
+    pause();if(tracks[1-k]?.demo)tracks[1-k]=null;
+    tracks[k]=track;selected=tracks[selected]?selected:k;head=0;offset=0;
+    $("alignText").textContent="Positive values skip the start of B.";setRegion();
+    say(tracks.every(Boolean)?"Both takes are ready. Press A or B while listening.":"Load the other take to compare the two files.");
+  }catch{if(ver===loadVersion[k])say("Couldn’t read "+file.name+". Try a WAV, MP3, or another format your browser can play.");}
+  finally{if(ver===loadVersion[k])$("load"+k).textContent="Load file";}
+}
+[0,1].forEach(k=>{
+  const picker=$("file"+k), slot=document.querySelector('[data-side="'+k+'"]');
+  $("load"+k).onclick=()=>picker.click();picker.onchange=()=>{const file=picker.files[0];picker.value="";load(k,file);};
+  $("listen"+k).onclick=()=>select(k);
+  slot.ondragover=e=>{e.preventDefault();slot.classList.add("dragging");};
+  slot.ondragleave=()=>slot.classList.remove("dragging");
+  slot.ondrop=e=>{e.preventDefault();slot.classList.remove("dragging");load(k,e.dataTransfer.files[0]);};
+});
+const plot=$("plot");
+$("listen2").onclick=()=>select(2);
+function eventTime(e){const r=plot.getBoundingClientRect();return region.length*clamp((e.clientX-r.left)/r.width,0,1);}
+plot.onpointerdown=e=>{if(e.button!==0||!region.length)return;plot.setPointerCapture(e.pointerId);gesture={time:eventTime(e),x:e.clientX,id:e.pointerId};};
+plot.onpointermove=e=>{
+  if(!gesture||gesture.id!==e.pointerId||Math.abs(gesture.x-e.clientX)<5)return;
+  const t=eventTime(e),s=$("selection");s.hidden=false;
+  s.style.left=100*Math.min(t,gesture.time)/region.length+"%";s.style.width=100*Math.abs(t-gesture.time)/region.length+"%";
+};
+plot.onpointerup=e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  const t=eventTime(e),start=gesture;gesture=null;
+  if(Math.abs(e.clientX-start.x)<5||Math.abs(t-start.time)<.025){go(t);loopUI();return;}
+  loopIn=Math.min(start.time,t);loopOut=Math.max(start.time,t);looping=true;head=loopIn;restartLoop(loopIn);
+};
+plot.onpointercancel=()=>{gesture=null;loopUI();};
+$("play").onclick=togglePlay;$("rewind").onclick=()=>go(looping?loopIn:0);
+$("match").onchange=gainUI;$("loop").onclick=toggleLoop;$("markIn").onclick=()=>mark(true);$("markOut").onclick=()=>mark(false);
+$("offset").onchange=e=>{if(setOffset(e.target.valueAsNumber))say("Timing offset applied.");};
+$("offset").onkeydown=e=>{if(e.key==="Enter")e.target.blur();};
+$("align").onclick=async()=>{
+  if(!tracks.every(Boolean))return;
+  const pair=[...tracks];$("align").disabled=true;$("alignText").textContent="Comparing attacks in the first 35 seconds…";
+  await new Promise(resolve=>setTimeout(resolve,20));
+  try{
+    if(!pair.every((t,k)=>t===tracks[k]))return;
+    const ms=autoAlign(...pair);
+    if(ms===null){$("alignText").textContent="No clear match. Enter the offset by ear.";say("Auto-align kept your current offset.");}
+    else if(setOffset(ms))say("Auto-aligned the takes at "+ms+" ms.");
+  }finally{$("align").disabled=!tracks.every(Boolean);}
+};
+const guide=$("manual");
+$("help").onclick=()=>guide.showModal();$("closeHelp").onclick=()=>guide.close();
+document.addEventListener("keydown",e=>{
+  if(guide.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea,select"))return;
+  if(e.target===plot){
+    const slider={ArrowUp:()=>go(position()+.25),ArrowDown:()=>go(position()-.25),ArrowLeft:()=>go(position()-.25),ArrowRight:()=>go(position()+.25),End:()=>go(region.length),Home:()=>go(0)};
+    if(slider[e.code]){e.preventDefault();slider[e.code]();return;}
+  }
+  if(!$("shortcuts").checked||e.repeat)return;
+  if(e.code==="Space"&&e.target.matches("button"))return;
+  const action={Space:togglePlay,KeyA:()=>select(0),KeyB:()=>select(1),KeyD:()=>select(2),KeyI:()=>mark(true),KeyO:()=>mark(false),KeyL:toggleLoop,ArrowLeft:()=>go(position()-.25),ArrowRight:()=>go(position()+.25),Home:()=>go(looping?loopIn:0)}[e.code];
+  if(action){e.preventDefault();action();}else if(e.key==="?"){e.preventDefault();guide.showModal();}
+});
+new ResizeObserver(()=>paint()).observe(plot);
+requestAnimationFrame(()=>{tracks=demoTakes();setRegion();});
+</script>
+</body></html>
