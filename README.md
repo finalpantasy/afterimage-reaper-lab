@@ -1,6 +1,10 @@
 # Afterimage REAPER Lab
 
+![Afterimage REAPER Lab. The captured piano phrase, edited phrase, and isolated difference drawn from the listening demo.](media/readme-cover.png)
+
 Capture a phrase in REAPER, change one note, and replay it. **Afterimage** can play just that note’s contribution, or let you hear the full mix during the moments the edit affected.
+
+[Hear the 16-second demo](media/afterimage-demo.wav) · [Install Afterimage](docs/afterimage.md) · [Support the lab on Ko-fi](https://ko-fi.com/finalpantasy)
 
 ![Afterimage in REAPER with an orange band marking the added part and Changed moments selected](media/afterimage.png)
 
@@ -35,3 +39,7 @@ python -m pip install playwright==1.51.0
 python -m playwright install chromium
 python tests/test_desk.py
 ```
+
+## Support the lab
+
+If Afterimage saves you a mix bounce or helps you hear an edit you were unsure about, you can buy me a coffee. The plug-ins and listening desk are free to download. [Support finalpantasy on Ko-fi](https://ko-fi.com/finalpantasy)
