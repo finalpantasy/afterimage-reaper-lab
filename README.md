@@ -4,7 +4,7 @@
 
 Capture a phrase in REAPER, change one note, and replay it. **Afterimage** can play just that note’s contribution, or let you hear the full mix during the moments the edit affected.
 
-[Hear the 16-second demo](media/afterimage-demo.wav) · [Install Afterimage](docs/afterimage.md) · [Support the lab on Ko-fi](https://ko-fi.com/finalpantasy)
+**[Download the latest release](https://github.com/finalpantasy/afterimage-reaper-lab/releases/latest/download/Afterimage-REAPER-Lab.zip)** · [Hear the 16-second demo](media/afterimage-demo.wav) · [Installation](docs/afterimage.md) · [Support the lab on Ko-fi](https://ko-fi.com/finalpantasy)
 
 ![Afterimage in REAPER with an orange band marking the added part and Changed moments selected](media/afterimage.png)
 

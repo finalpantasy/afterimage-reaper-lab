@@ -45,6 +45,7 @@ def create_base_profile(kind: str, install_cache_dir: Path | None = None) -> Pat
 
     settings = (
         "[REAPER]\n"
+        "vst_scan=0\n"
         f"vstpath64={(root / 'empty-vst').as_posix()}\n"
         "splash=0\n"
         "loadlastproj=0\n"
