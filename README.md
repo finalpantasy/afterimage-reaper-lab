@@ -2,6 +2,8 @@
 
 Capture a phrase in REAPER, change one note, and replay it. **Afterimage** can play just that note’s contribution, or let you hear the full mix during the moments the edit affected.
 
+![Afterimage in REAPER with an orange band marking the added part and Changed moments selected](media/afterimage.png)
+
 ## Afterimage
 
 Open **Options → Show REAPER resource path** and copy the plug-in into the **Effects** folder. Press **F5** in the FX browser and insert **Afterimage - phrase change monitor** after the processing you want to compare. Click **Arm new pass** before playback, play a phrase, and stop. Replay from the same position after your edit. [Plug-in](effects/Afterimage.jsfx) · [Capture instructions](docs/afterimage.md)

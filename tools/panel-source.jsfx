@@ -1,0 +1,24 @@
+desc:Lab panel source
+options:gmem=LabPanelScope
+slider1:0<0,2,1{Revision,Handoff,Tail}>Example
+in_pin:none
+out_pin:Main left
+out_pin:Main right
+out_pin:Key left
+out_pin:Key right
+@block
+frame=floor(play_position*srate+.5);
+@sample
+t=frame/srate; frame+=1;
+p=t-2*floor(t/2);
+tone=.19*sin(2*$pi*330*t); edited=.13*sin(2*$pi*707*t);
+slider1==0 ? (
+  v=tone+(gmem[0]>1 && p>.48 && p<.93)*edited;
+  spl0=v;spl1=.8*v;spl2=spl3=0;
+) : slider1==1 ? (
+  spl0=spl1=tone*(p>.08 && p<.72);spl2=spl3=edited*(p>.83 && p<1.42);
+) : (
+  key=(p>.06 && p<.38)||(p>1 && p<1.24);
+  tail=p>=.38 && p<1 ? exp(-(p-.38)/.07) : p>=1.24 ? exp(-(p-1.24)/.14) : 0;
+  spl0=spl1=edited*max(key,tail);spl2=spl3=key*tone;
+);
